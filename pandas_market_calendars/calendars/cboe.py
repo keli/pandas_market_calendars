@@ -10,7 +10,15 @@ from pandas.tseries.holiday import (
     USThanksgivingDay,
     Holiday,
 )
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.us import (
     Christmas,
@@ -37,12 +45,8 @@ def good_friday_unless_christmas_nye_friday(dt):
         raise NotImplementedError()
 
     year = dt.year
-    christmas_weekday = Christmas.observance(
-        pd.Timestamp(year=year, month=12, day=25)
-    ).weekday()
-    nyd_weekday = USNewYearsDay.observance(
-        pd.Timestamp(year=year, month=1, day=1)
-    ).weekday()
+    christmas_weekday = Christmas.observance(pd.Timestamp(year=year, month=12, day=25)).weekday()
+    nyd_weekday = USNewYearsDay.observance(pd.Timestamp(year=year, month=1, day=1)).weekday()
     if christmas_weekday != 4 and nyd_weekday != 4:
         return GoodFriday.dates(
             pd.Timestamp(year=year, month=1, day=1),
@@ -84,8 +88,12 @@ class CFEExchangeCalendar(MarketCalendar):
         return "CFE"
 
     @property
+    def full_name(self):
+        return "CBOE Futures Exchange"
+
+    @property
     def tz(self):
-        return timezone("America/Chicago")
+        return ZoneInfo("America/Chicago")
 
     @property
     def regular_holidays(self):

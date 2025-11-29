@@ -1,7 +1,15 @@
 from datetime import time
 
 from pandas.tseries.holiday import AbstractHolidayCalendar
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.cme import (
     USMartinLutherKingJrAfter1998Before2015,
@@ -45,7 +53,7 @@ class CMEGlobexEquitiesExchangeCalendar(CMEGlobexBaseExchangeCalendar):
 
     @property
     def tz(self):
-        return timezone("America/Chicago")
+        return ZoneInfo("America/Chicago")
 
     @property
     def name(self):

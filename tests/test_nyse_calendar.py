@@ -1,9 +1,9 @@
 import datetime as dt
 import os
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import pytest
-import pytz
 from pandas.testing import assert_index_equal, assert_series_equal
 
 from pandas_market_calendars.calendars.nyse import NYSEExchangeCalendar
@@ -76,9 +76,7 @@ def test_days_at_time_close(dates, results):
 
     results = pd.DatetimeIndex(results)
     ix = pd.DatetimeIndex(results.normalize(), freq=None)
-    assert_series_equal(
-        at_close, pd.Series(results.tz_localize(cal.tz).tz_convert("UTC"), index=ix)
-    )
+    assert_series_equal(at_close, pd.Series(results.tz_localize(cal.tz).tz_convert("UTC"), index=ix))
 
 
 def test_days_at_time_custom():
@@ -95,34 +93,22 @@ def test_days_at_time_custom():
 
     # check if chosen time is kept
     cal = NYSEExchangeCalendar(close_time=dt.time(10))
-    at_close = cal.days_at_time(
-        cal.valid_days("1901-12-13", "1901-12-16"), "market_close"
-    )
+    at_close = cal.days_at_time(cal.valid_days("1901-12-13", "1901-12-16"), "market_close")
 
-    results = pd.DatetimeIndex(
-        ["1901-12-13 10:00:00", "1901-12-14 10:00:00", "1901-12-16 10:00:00"]
-    )
+    results = pd.DatetimeIndex(["1901-12-13 10:00:00", "1901-12-14 10:00:00", "1901-12-16 10:00:00"])
     assert_series_equal(
         at_close,
-        pd.Series(
-            results.tz_localize(cal.tz).tz_convert("UTC"), index=results.normalize()
-        ),
+        pd.Series(results.tz_localize(cal.tz).tz_convert("UTC"), index=results.normalize()),
     )
 
     # check if chosen time is kept
     cal = NYSEExchangeCalendar(open_time=dt.time(9))
-    at_open = cal.days_at_time(
-        cal.valid_days("1901-12-13", "1901-12-16"), "market_open"
-    )
+    at_open = cal.days_at_time(cal.valid_days("1901-12-13", "1901-12-16"), "market_open")
 
-    results = pd.DatetimeIndex(
-        ["1901-12-13 09:00:00", "1901-12-14 09:00:00", "1901-12-16 09:00:00"]
-    )
+    results = pd.DatetimeIndex(["1901-12-13 09:00:00", "1901-12-14 09:00:00", "1901-12-16 09:00:00"])
     assert_series_equal(
         at_open,
-        pd.Series(
-            results.tz_localize(cal.tz).tz_convert("UTC"), index=results.normalize()
-        ),
+        pd.Series(results.tz_localize(cal.tz).tz_convert("UTC"), index=results.normalize()),
     )
 
 
@@ -133,22 +119,32 @@ def test_valid_days():
     # used to raise an error because tz= None
     assert cal.valid_days("1999-01-01", "2014-01-01", tz=None) is not None
 
-    assert (
-        cal.special_dates("market_close", "1999-01-01", "2014-01-01", False) is not None
-    )
+    assert cal.special_dates("market_close", "1999-01-01", "2014-01-01", False) is not None
     # calls valid_days internally
-    assert (
-        cal.special_dates("market_close", "1999-01-01", "2014-01-01", True) is not None
-    )
+    assert cal.special_dates("market_close", "1999-01-01", "2014-01-01", True) is not None
 
     start, end = "2000-01-01", "2000-01-30"
     valid = cal.valid_days(start, end, tz="UTC").tz_localize(None)
     for tz in ("America/New_York", "Europe/Berlin", None):
         assert (valid.tz_localize(tz) == cal.valid_days(start, end, tz=tz)).all()
 
+    # test with dates with timezones attached
+    start = pd.Timestamp("2000-01-01", tz="America/New_York")
+    end = pd.Timestamp("2000-01-30", tz="America/New_York")
+    valid_w_tz = cal.valid_days(start, end, tz="UTC").tz_localize(None)
+    assert_index_equal(valid, valid_w_tz)
+
+
+def test_valid_days_tz_aware():
+    calendar = NYSEExchangeCalendar()
+    data_date = dt.datetime.strptime("20250121", "%Y%m%d").astimezone(ZoneInfo("UTC"))
+    actual = calendar.valid_days(data_date, data_date + dt.timedelta(days=7), tz="UTC")
+    expected = pd.bdate_range("2025-01-21", periods=6, tz="UTC")
+    assert_index_equal(actual, expected)
+
 
 def test_time_zone():
-    assert NYSEExchangeCalendar().tz == pytz.timezone("America/New_York")
+    assert NYSEExchangeCalendar().tz == ZoneInfo("America/New_York")
     assert NYSEExchangeCalendar().name == "NYSE"
 
 
@@ -389,9 +385,7 @@ def test_all_full_day_holidays_since_1928(request):
     """
     # get the expected dates from the csv file
     expected = pd.read_csv(
-        os.path.join(
-            request.fspath.dirname, "data", "nyse_all_full_day_holidays_since_1928.csv"
-        ),
+        os.path.join(request.fspath.dirname, "data", "nyse_all_full_day_holidays_since_1928.csv"),
         index_col=0,
         parse_dates=True,
         header=None,

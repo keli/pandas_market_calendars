@@ -7,19 +7,23 @@ from pandas.tseries.holiday import (
     Holiday,
 )
 from pandas.tseries.offsets import Day, Easter
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.market_calendar import MarketCalendar
 
 OSENewYearsDay = Holiday("New Year's Day", month=1, day=1)
 
-OSEWednesdayBeforeEaster = Holiday(
-    "Wednesday before Easter", month=1, day=1, offset=[Easter(), Day(-4)]
-)
+OSEWednesdayBeforeEaster = Holiday("Wednesday before Easter", month=1, day=1, offset=[Easter(), Day(-4)])
 
-OSEMaundyThursday = Holiday(
-    "Maundy Thursday", month=1, day=1, offset=[Easter(), Day(-3)]
-)
+OSEMaundyThursday = Holiday("Maundy Thursday", month=1, day=1, offset=[Easter(), Day(-3)])
 
 OSEGoodFriday = GoodFriday
 
@@ -84,8 +88,12 @@ class OSEExchangeCalendar(MarketCalendar):
         return "OSE"
 
     @property
+    def full_name(self):
+        return "Oslo Stock Exchange"
+
+    @property
     def tz(self):
-        return timezone("Europe/Oslo")
+        return ZoneInfo("Europe/Oslo")
 
     @property
     def regular_holidays(self):

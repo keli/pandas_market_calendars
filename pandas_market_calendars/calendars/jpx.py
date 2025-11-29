@@ -2,7 +2,15 @@ from datetime import time
 from itertools import chain
 
 from pandas.tseries.holiday import AbstractHolidayCalendar
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.jp import *
 from pandas_market_calendars.holidays.us import USNewYearsDay
@@ -21,13 +29,17 @@ class JPXExchangeCalendar(MarketCalendar):
 
     Open Time: 9:31 AM, Asia/Tokyo
     LUNCH BREAK :facepalm: : 11:30 AM - 12:30 PM Asia/Tokyo
-    Close Time: 4:00 PM, Asia/Tokyo
+    Close Time: 3:30 PM, Asia/Tokyo
+
+    Market close of Japan changed from 3:00 PM to 3:30 PM on November 5, 2024
+    Reference:
+    https://www.jpx.co.jp/english/equities/trading/domestic/tvdivq0000006blj-att/tradinghours_eg.pdf
     """
 
     aliases = ["JPX", "XJPX"]
     regular_market_times = {
         "market_open": ((None, time(9)),),
-        "market_close": ((None, time(15)),),
+        "market_close": ((None, time(15)), ("2024-11-05", time(15, 30))),
         "break_start": ((None, time(11, 30)),),
         "break_end": ((None, time(12, 30)),),
     }
@@ -38,8 +50,12 @@ class JPXExchangeCalendar(MarketCalendar):
         return "JPX"
 
     @property
+    def full_name(self):
+        return "Japan Exchange Group"
+
+    @property
     def tz(self):
-        return timezone("Asia/Tokyo")
+        return ZoneInfo("Asia/Tokyo")
 
     @property
     def adhoc_holidays(self):

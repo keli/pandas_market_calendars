@@ -5,7 +5,15 @@ Bombay Stock Exchnage
 from datetime import time
 
 from pandas import Timestamp
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.market_calendar import MarketCalendar
 
@@ -413,8 +421,12 @@ class BSEExchangeCalendar(MarketCalendar):
         return "BSE"
 
     @property
+    def full_name(self):
+        return "Bombay Stock Exchange"
+
+    @property
     def tz(self):
-        return timezone("Asia/Calcutta")
+        return ZoneInfo("Asia/Calcutta")
 
     @property
     def adhoc_holidays(self):

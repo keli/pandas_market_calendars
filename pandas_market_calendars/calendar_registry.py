@@ -1,3 +1,4 @@
+# fmt: off
 from .market_calendar import MarketCalendar
 from .calendars.asx import ASXExchangeCalendar
 from .calendars.bmf import BMFExchangeCalendar
@@ -38,7 +39,7 @@ from .calendars.tsx import TSXExchangeCalendar
 from .calendars.dce import DCEExchangeCalendar
 from .calendars.dce_night import DCENightExchangeCalendar
 from .calendars.mirror import *
-
+# fmt: on
 
 def get_calendar(name, open_time=None, close_time=None) -> MarketCalendar:
     """

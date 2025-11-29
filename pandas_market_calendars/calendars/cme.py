@@ -24,7 +24,15 @@ from pandas.tseries.holiday import (
     USPresidentsDay,
     USThanksgivingDay,
 )
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.us import (
     Christmas,
@@ -39,6 +47,9 @@ from pandas_market_calendars.holidays.us import (
     USNewYearsDay,
 )
 from pandas_market_calendars.market_calendar import MarketCalendar
+from pandas_market_calendars.holidays.cme import (
+    USIndependenceDayBefore2022PreviousDay,
+)
 
 
 # Useful resources for making changes to this file: http://www.cmegroup.com/tools-information/holiday-calendar.html
@@ -71,7 +82,7 @@ class CMEEquityExchangeCalendar(MarketCalendar):
 
     @property
     def tz(self):
-        return timezone("America/Chicago")
+        return ZoneInfo("America/Chicago")
 
     @property
     def regular_holidays(self):
@@ -101,6 +112,7 @@ class CMEEquityExchangeCalendar(MarketCalendar):
                         USLaborDay,
                         USJuneteenthAfter2022,
                         USIndependenceDay,
+                        USIndependenceDayBefore2022PreviousDay,
                         USThanksgivingDay,
                         USBlackFridayInOrAfter1993,
                         ChristmasEveBefore1993,
@@ -141,7 +153,7 @@ class CMEAgricultureExchangeCalendar(MarketCalendar):
 
     @property
     def tz(self):
-        return timezone("America/Chicago")
+        return ZoneInfo("America/Chicago")
 
     @property
     def regular_holidays(self):
@@ -357,7 +369,7 @@ class CMEBondExchangeCalendar(MarketCalendar):
 
     @property
     def tz(self):
-        return timezone("America/Chicago")
+        return ZoneInfo("America/Chicago")
 
     @property
     def regular_holidays(self):

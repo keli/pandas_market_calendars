@@ -1,9 +1,75 @@
 Change Log
 ==========
 
-Updates
+Updates07/14
 -------
-4.4.1 ()
+5.1.3 (06/22/2025)
+~~~~~~~~~~~~~~~~~~
+- Added items to pyproject.toml for using uv for development
+- Better merge_schedules outer join handling #406
+- Use pandas min/max to account for NaT #410
+
+5.1.2 (06/22/2025)
+~~~~~~~~~~~~~~~~~~
+- Added early closes for ASX (#399)
+- Added USIndependenceDayBefore2022PreviousDay for CME Equity Calendar (#400)
+
+5.1.1 (06/22/2025)
+~~~~~~~~~~~~~~~~~~
+- Fix the close time for BMF (#391 #393)
+- Bring backward compatability to python 3.8, lower min version to that
+
+5.1.0 (04/22/2025)
+~~~~~~~~~~~~~~~~~~
+- Implement robust SIFMA Good Friday logic #385
+
+5.0.0 (04/07/2025)
+~~~~~~~~~~~~~~~~~~
+- Add human readable names from PR #380
+- Replace all usage of pytz with the new zoneinfo standard
+- Bump min python version to 3.9
+
+4.6.1 (01/23/2025)
+~~~~~~~~~~~~~~~~~~
+- patch to fix the regression error in #376
+
+4.6.0 (01/16/2025)
+~~~~~~~~~~~~~~~~~~
+- Updated usage.ipynb with information on added features
+- Added mark_session() Util Function
+- Added MarketCalendar.date_range_htf() Method
+- Added MarketCalendar.schedule_from_days() Method
+- Split NYSE Holiday Calendar into Two Calendars to support Date_Range_HTF()
+  - NYSE.weekmask now returns "Mon Tue Wed Thur Fri" instead of "Mon Tue Wed Thur Fri Sat"
+- Start, End, Periods, and Session Arguments added to Date_Range() from PR #358
+- Speed enhancements from PR #358 and #372
+Added mark_session() Util Function
+Added MarketCalendar.date_range_htf() Method
+Added MarketCalendar.schedule_from_days() Method
+The only thing of note that may not be backwards compatible with every user's implementation is the following change:
+Split NYSE Holiday Calendar into Two Calendars to support Date_Range_HTF()
+NYSE.weekmask now returns "Mon Tue Wed Thur Fri" instead of "Mon Tue Wed Thur Fri Sat"
+This was needed to make Date_Range_HTF() Work properly. In theory it should also make nyse schedule generation faster, but the difference is likely negligible. ** This doesn't effect the schedule. NYSE still produces Saturdays pre-1952, it just does so using a different implementation.
+For Information on the features added see the updates to the Usage Notebook.
+mark_session(): Helpers > Mark Session
+MarketCalendar.date_range_htf(): Basic Usage > Exchange open valid business days: Date_Range_HTF()
+MarketCalendar.schedule_from_days(): Basic Usage > Schedule_From_Days
+date_range(): Helpers > date_range - (These were actually updates in PR #358)
+
+4.5.1 (01/01/2025)
+~~~~~~~~~~~~~~~~~~
+- Update Chinese holidays from PR #362
+
+4.5.0 (12/20/2024)
+~~~~~~~~~~~~~~~~~~
+- Speed up improvement from PR #357
+- Add Jimmy Carter NYSE close PR #361
+
+4.4.2 (06/17/2024)
+~~~~~~~~~~~~~~~~~~
+- Update close time on JPX to 15:30 from PR #351
+
+4.4.1 (06/17/2024)
 ~~~~~~~~~~~~~~~~~~
 - Added CME Grains calendar (CMEGlobexGrainsExchangeCalendar) from PR #333
 - Removed the Black format check from pre-commit, was causing too many errors
@@ -154,7 +220,7 @@ Updates
 2.0 (5/8/21)
 ~~~~~~~~~~~~
 This version replaces the trading_calendars integration with exchange_calendars, closing out #120. `exchange_calendars <https://github.com/gerrymanoim/exchange_calendars>`_
-if the fork of trading_calendars that is currently actively maintained. trading_calendars is now abandoned because
+is the fork of trading_calendars that is currently actively maintained. trading_calendars is now abandoned because
 it's corporate sponsor is out of business and gone.
 
 1.7 (5/6/21)

@@ -11,7 +11,15 @@ from pandas.tseries.holiday import (
     Holiday,
     previous_friday,
 )
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.market_calendar import (
     FRIDAY,
@@ -99,7 +107,7 @@ class EUREXExchangeCalendar(MarketCalendar):
 
     @property
     def tz(self):
-        return timezone("Europe/Berlin")
+        return ZoneInfo("Europe/Berlin")
 
     @property
     def regular_holidays(self):

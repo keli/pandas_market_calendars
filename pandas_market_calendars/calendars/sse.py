@@ -2,7 +2,15 @@ from datetime import time, timedelta
 from functools import partial
 
 from pandas.tseries.holiday import AbstractHolidayCalendar, Holiday, next_monday
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.cn import *
 from pandas_market_calendars.market_calendar import MarketCalendar
@@ -30,8 +38,12 @@ class SSEExchangeCalendar(MarketCalendar):
         return "SSE"
 
     @property
+    def full_name(self):
+        return "Shanghai Stock Exchange"
+
+    @property
     def tz(self):
-        return timezone("Asia/Shanghai")
+        return ZoneInfo("Asia/Shanghai")
 
     @property
     def regular_holidays(self):
@@ -141,81 +153,63 @@ class SSEExchangeCalendar(MarketCalendar):
                     name="Tomb-sweeping Day",
                     month=4,
                     day=4,
-                    observance=partial(
-                        lunisolar, mapping=tsd_mapping, func=next_monday
-                    ),
+                    observance=partial(lunisolar, mapping=tsd_mapping, func=next_monday),
                     start_date=Timestamp(start_year, 4, 4),
                 ),
                 Holiday(
                     name="Tomb-sweeping Day",
                     month=4,
                     day=5,
-                    observance=partial(
-                        lunisolar, mapping=tsd_mapping, func=second_day_in_lieu, delta=1
-                    ),
+                    observance=partial(lunisolar, mapping=tsd_mapping, func=second_day_in_lieu, delta=1),
                     start_date=Timestamp(start_year, 4, 4),
                 ),
                 Holiday(
                     name="Tomb-sweeping Day",
                     month=4,
                     day=6,
-                    observance=partial(
-                        lunisolar, mapping=tsd_mapping, func=third_day_in_lieu, delta=2
-                    ),
+                    observance=partial(lunisolar, mapping=tsd_mapping, func=third_day_in_lieu, delta=2),
                     start_date=Timestamp(start_year, 4, 4),
                 ),
                 Holiday(
                     name="Dragon Boat Festival",
                     month=5,
                     day=27,
-                    observance=partial(
-                        lunisolar, mapping=dbf_mapping, func=next_monday
-                    ),
+                    observance=partial(lunisolar, mapping=dbf_mapping, func=next_monday),
                     start_date=Timestamp(start_year, 5, 27),
                 ),
                 Holiday(
                     name="Dragon Boat Festival",
                     month=5,
                     day=28,
-                    observance=partial(
-                        lunisolar, mapping=dbf_mapping, func=second_day_in_lieu, delta=1
-                    ),
+                    observance=partial(lunisolar, mapping=dbf_mapping, func=second_day_in_lieu, delta=1),
                     start_date=Timestamp(start_year, 5, 27),
                 ),
                 Holiday(
                     name="Dragon Boat Festival",
                     month=5,
                     day=29,
-                    observance=partial(
-                        lunisolar, mapping=dbf_mapping, func=third_day_in_lieu, delta=2
-                    ),
+                    observance=partial(lunisolar, mapping=dbf_mapping, func=third_day_in_lieu, delta=2),
                     start_date=Timestamp(start_year, 5, 27),
                 ),
                 Holiday(
                     name="Mid-autumn Festival",
                     month=9,
                     day=7,
-                    observance=partial(
-                        lunisolar, mapping=maf_mapping, func=next_monday
-                    ),
+                    observance=partial(lunisolar, mapping=maf_mapping, func=next_monday),
                     start_date=Timestamp(start_year, 9, 7),
                 ),
                 Holiday(
                     name="Mid-autumn Festival",
                     month=9,
                     day=8,
-                    observance=partial(
-                        lunisolar, mapping=maf_mapping, func=second_day_in_lieu, delta=1
-                    ),
+                    observance=partial(lunisolar, mapping=maf_mapping, func=second_day_in_lieu, delta=1),
                     start_date=Timestamp(start_year, 9, 7),
                 ),
                 Holiday(
                     name="Mid-autumn Festival",
                     month=9,
                     day=9,
-                    observance=partial(
-                        lunisolar, mapping=maf_mapping, func=third_day_in_lieu, delta=2
-                    ),
+                    observance=partial(lunisolar, mapping=maf_mapping, func=third_day_in_lieu, delta=2),
                     start_date=Timestamp(start_year, 9, 7),
                 ),
                 Holiday(

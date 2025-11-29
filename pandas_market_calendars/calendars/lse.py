@@ -16,7 +16,15 @@
 from datetime import time
 
 from pandas.tseries.holiday import AbstractHolidayCalendar, EasterMonday, GoodFriday
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.uk import (
     BoxingDay,
@@ -70,8 +78,12 @@ class LSEExchangeCalendar(MarketCalendar):
         return "LSE"
 
     @property
+    def full_name(self):
+        return "London Stock Exchange"
+
+    @property
     def tz(self):
-        return timezone("Europe/London")
+        return ZoneInfo("Europe/London")
 
     @property
     def regular_holidays(self):

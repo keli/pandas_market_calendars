@@ -1,9 +1,19 @@
 from datetime import time
 
-from pandas import Timestamp
-from pytz import timezone
+from typing import Literal, Union
+from pandas import Timestamp, Timedelta, DatetimeIndex
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.market_calendar import MarketCalendar
+from pandas_market_calendars.calendar_utils import Day_Anchor, Month_Anchor
 
 TASEClosedDay = [
     # 2019
@@ -185,8 +195,12 @@ class TASEExchangeCalendar(MarketCalendar):
         return "TASE"
 
     @property
+    def full_name(self):
+        return "Tel Aviv Stock Exchange"
+
+    @property
     def tz(self):
-        return timezone("Asia/Jerusalem")
+        return ZoneInfo("Asia/Jerusalem")
 
     @property
     def adhoc_holidays(self):
@@ -195,3 +209,24 @@ class TASEExchangeCalendar(MarketCalendar):
     @property
     def weekmask(self):
         return "Sun Mon Tue Wed Thu"
+
+    def date_range_htf(
+        self,
+        frequency: Union[str, Timedelta, int, float],
+        start: Union[str, Timestamp, int, float, None] = None,
+        end: Union[str, Timestamp, int, float, None] = None,
+        periods: Union[int, None] = None,
+        closed: Union[Literal["left", "right"], None] = "right",
+        *,
+        day_anchor: Day_Anchor = "SAT",  # Change the default day anchor
+        month_anchor: Month_Anchor = "JAN",
+    ) -> DatetimeIndex:
+        return super().date_range_htf(
+            frequency,
+            start,
+            end,
+            periods,
+            closed,
+            day_anchor=day_anchor,
+            month_anchor=month_anchor,
+        )

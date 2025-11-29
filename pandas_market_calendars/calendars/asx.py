@@ -1,7 +1,15 @@
 from datetime import time
 
 from pandas.tseries.holiday import AbstractHolidayCalendar, GoodFriday, EasterMonday
-from pytz import timezone
+import sys
+
+# check python versiOn aNd import accordingly
+if sys.version_info >= (3, 9):
+    # For Python 3.9 and later, import directly
+    from zoneinfo import ZoneInfo
+else:
+    # For Python 3.8 and earlier, import from backports
+    from backports.zoneinfo import ZoneInfo
 
 from pandas_market_calendars.holidays.oz import *
 from pandas_market_calendars.market_calendar import MarketCalendar
@@ -14,6 +22,7 @@ class ASXExchangeCalendar(MarketCalendar):
     Open Time: 10:00 AM, Australia/Sydney
     Close Time: 4:10 PM, Australia/Sydney
 
+    https://www.asx.com.au/markets/market-resources/trading-hours-calendar/cash-market-trading-hours/trading-calendar
 
     Regularly-Observed Holidays:
     - New Year's Day (observed on Monday when Jan 1 is a Saturday or Sunday)
@@ -43,8 +52,12 @@ class ASXExchangeCalendar(MarketCalendar):
         return "ASX"
 
     @property
+    def full_name(self):
+        return "Australian Securities Exchange"
+
+    @property
     def tz(self):
-        return timezone("Australia/Sydney")
+        return ZoneInfo("Australia/Sydney")
 
     @property
     def regular_holidays(self):
@@ -64,3 +77,24 @@ class ASXExchangeCalendar(MarketCalendar):
     @property
     def adhoc_holidays(self):
         return UniqueCloses
+
+    @property
+    def special_closes(self):
+        return [
+            (
+                time(hour=14, minute=10, tzinfo=self.tz),
+                AbstractHolidayCalendar(
+                    rules=[
+                        ChristmasEve,
+                    ]
+                ),
+            ),
+            (
+                time(hour=14, minute=10, tzinfo=self.tz),
+                AbstractHolidayCalendar(
+                    rules=[
+                        NewYearsEve,
+                    ]
+                ),
+            ),
+        ]
